@@ -18,8 +18,6 @@
     --red: #E50914;
     --red-bright: #FF2D2D;
     --red-light: #FF6B6B;
-    --green: #30D158;
-    --yellow: #FFD60A;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; background: var(--bg); color: var(--label); min-height: 100vh; padding-bottom: 90px; -webkit-tap-highlight-color: transparent; }
@@ -67,22 +65,26 @@
 </style>
 </head>
 <body>
+
 <div class="header">
   <div class="logo" id="logoBox"><span id="logoFallback">HP</span></div>
   <div class="brand"><span>HP</span> Detailing</div>
   <div class="brand-sub">детейлинг · мойка</div>
 </div>
+
 <div class="step active" id="step-1">
   <div class="step-title">Выберите класс автомобиля</div>
   <div id="classesList"></div>
   <button class="btn" id="next1" disabled onclick="goStep(2)">Далее →</button>
 </div>
+
 <div class="step" id="step-2">
   <div class="step-title">Выберите услугу</div>
   <div id="servicesList"></div>
   <button class="btn" id="next2" disabled onclick="goStep(3)">Далее →</button>
   <button class="btn btn-secondary" onclick="goStep(1)">← Назад</button>
 </div>
+
 <div class="step" id="step-3">
   <div class="step-title">Дата</div>
   <div class="date-row" id="datesList"></div>
@@ -91,6 +93,7 @@
   <button class="btn" id="next3" disabled onclick="goStep(4)">Далее →</button>
   <button class="btn btn-secondary" onclick="goStep(2)">← Назад</button>
 </div>
+
 <div class="step" id="step-4">
   <div class="step-title">Ваши данные</div>
   <input type="text" id="name" placeholder="Имя" autocomplete="name">
@@ -100,20 +103,38 @@
   <button class="btn" onclick="submitBooking()">Записаться</button>
   <button class="btn btn-secondary" onclick="goStep(3)">← Назад</button>
 </div>
+
 <div class="step" id="step-5">
   <div class="success">
     <div class="emoji">✅</div>
-    <h2>Вы записаны!</h2>
+    <h2>Заявка принята!</h2>
     <p id="successText"></p>
-    <button class="btn" onclick="closeApp()">Закрыть</button>
+    <a id="callLink" href="tel:+79299070099" style="display:block; background:var(--red); color:#fff; text-decoration:none; border-radius:14px; padding:14px; font-size:15px; font-weight:800; margin-bottom:8px;">📞 Позвонить</a>
+    <a id="tgLink" href="https://t.me/HPwash" style="display:block; background:var(--glass); color:var(--label); text-decoration:none; border:1px solid var(--border); border-radius:14px; padding:14px; font-size:15px; font-weight:700; margin-bottom:8px;">💬 Написать в Telegram</a>
+    <button class="btn btn-secondary" onclick="closeApp()">Закрыть</button>
   </div>
 </div>
+
 <script>
 const tg = window.Telegram.WebApp;
 tg.expand(); tg.ready();
+
+const PHONE = "+79299070099";
+const TELEGRAM = "HPwash";
+
+document.getElementById("callLink").href = "tel:" + PHONE;
+document.getElementById("tgLink").href = "https://t.me/" + TELEGRAM;
+
 const logoImg = new Image();
-logoImg.onload = () => { const box = document.getElementById("logoBox"); box.innerHTML = ""; const img = document.createElement("img"); img.src = "logo.jpg"; box.appendChild(img); };
+logoImg.onload = () => {
+  const box = document.getElementById("logoBox");
+  box.innerHTML = "";
+  const img = document.createElement("img");
+  img.src = "logo.jpg";
+  box.appendChild(img);
+};
 logoImg.src = "logo.jpg";
+
 const CAR_CLASSES = [
   { id: 1, name: "1 класс", examples: "Lada Granta, Kia Rio, Hyundai Solaris, VW Polo" },
   { id: 2, name: "2 класс", examples: "Skoda Octavia, Toyota Camry, Kia K5, Mazda 6" },
@@ -121,30 +142,191 @@ const CAR_CLASSES = [
   { id: 4, name: "4 класс", examples: "BMW 5-series, Audi A6, Mercedes E-class, Lexus RX" },
   { id: 5, name: "5 класс", examples: "BMW X5/X7, Mercedes GLE/GLS, Range Rover, Porsche Cayenne" }
 ];
+
 const SERVICES = [
-  { section: "1. МОЙКА", items: [ { name: "Экспресс мойка", prices: [800,1000,1200,1400,1500] }, { name: "2 фазная мойка", prices: [1700,2200,2400,2600,2800] }, { name: "3 фазная мойка", prices: [2200,2700,2900,3200,3400] }, { name: "Комплекс", prices: [2500,3000,3200,4000,4500] }, { name: "Детейлинг комплекс", prices: [10000,13500,15000,18500,21000] } ]},
-  { section: "2. ЗАЩИТА И ОБРАБОТКА", items: [ { name: "Твердый воск", prices: [4000,4000,4500,5000,5000] }, { name: "Кварцевое покрытие", prices: [3000,3000,3500,4000,4000] }, { name: "Антидождь полусухой + чистка от водного камня", prices: [5000,5000,5000,5000,5000] }, { name: "Обработка стекол", prices: [2000,2000,2000,2000,2000] }, { name: "Обработка металла", prices: [2500,3500,4000,4500,5000] }, { name: "Обезжиривание", prices: [2500,3500,4000,4500,5000] }, { name: "Удаление вкраплений", prices: [2500,3500,4000,4500,5000] }, { name: "Обработка кузова", prices: [1500,1800,2000,3000,3000] } ]},
-  { section: "3. ХИМЧИСТКА", items: [ { name: "Химчистка салона", prices: [12000,15000,18000,23000,26000] }, { name: "Химчистка руля", prices: [1500,1500,1500,1500,1500] }, { name: "Химчистка одной детали", prices: [2500,2500,2500,2500,2500] }, { name: "Химчистка одного тканевого сидения", prices: [3500,3500,3500,3500,3500] }, { name: "Чистка ковролина", prices: [5000,5000,5000,5000,5000] }, { name: "Чистка дверных карт", prices: [3000,3000,3000,3000,3000] } ]},
-  { section: "4. ДОП. УСЛУГИ", items: [ { name: "Бесконтактная мойка", prices: [3500,3500,3500,4500,4500] }, { name: "Мойка двигателя", prices: [5000,5000,6000,7000,7500] }, { name: "Чистка хромированных деталей", prices: [1000,2000,3000,4000,10000] }, { name: "Мойка радиаторов", prices: [15000,18000,20000,25000,30000] }, { name: "Детейлинг подкапотного пространства", prices: [15000,18000,22000,28000,35000] }, { name: "Детейлинг колес", prices: [5000,7000,9000,12000,18000] }, { name: "Детейлинг химчистка кузова", prices: [7000,7000,7000,7000,7000] }, { name: "Химчистка крыши кабриолета", prices: [7000,7000,7000,7000,7000] } ]}
+  { section: "1. МОЙКА", items: [
+    { name: "Экспресс мойка", prices: [800, 1000, 1200, 1400, 1500] },
+    { name: "2 фазная мойка", prices: [1700, 2200, 2400, 2600, 2800] },
+    { name: "3 фазная мойка", prices: [2200, 2700, 2900, 3200, 3400] },
+    { name: "Комплекс", prices: [2500, 3000, 3200, 4000, 4500] },
+    { name: "Детейлинг комплекс", prices: [10000, 13500, 15000, 18500, 21000] }
+  ]},
+  { section: "2. ЗАЩИТА И ОБРАБОТКА", items: [
+    { name: "Твердый воск", prices: [4000, 4000, 4500, 5000, 5000] },
+    { name: "Кварцевое покрытие", prices: [3000, 3000, 3500, 4000, 4000] },
+    { name: "Антидождь полусухой + чистка от водного камня", prices: [5000, 5000, 5000, 5000, 5000] },
+    { name: "Обработка стекол", prices: [2000, 2000, 2000, 2000, 2000] },
+    { name: "Обработка металла", prices: [2500, 3500, 4000, 4500, 5000] },
+    { name: "Обезжиривание", prices: [2500, 3500, 4000, 4500, 5000] },
+    { name: "Удаление вкраплений", prices: [2500, 3500, 4000, 4500, 5000] },
+    { name: "Обработка кузова", prices: [1500, 1800, 2000, 3000, 3000] }
+  ]},
+  { section: "3. ХИМЧИСТКА", items: [
+    { name: "Химчистка салона", prices: [12000, 15000, 18000, 23000, 26000] },
+    { name: "Химчистка руля", prices: [1500, 1500, 1500, 1500, 1500] },
+    { name: "Химчистка одной детали", prices: [2500, 2500, 2500, 2500, 2500] },
+    { name: "Химчистка одного тканевого сидения", prices: [3500, 3500, 3500, 3500, 3500] },
+    { name: "Чистка ковролина", prices: [5000, 5000, 5000, 5000, 5000] },
+    { name: "Чистка дверных карт", prices: [3000, 3000, 3000, 3000, 3000] }
+  ]},
+  { section: "4. ДОП. УСЛУГИ", items: [
+    { name: "Бесконтактная мойка", prices: [3500, 3500, 3500, 4500, 4500] },
+    { name: "Мойка двигателя", prices: [5000, 5000, 6000, 7000, 7500] },
+    { name: "Чистка хромированных деталей", prices: [1000, 2000, 3000, 4000, 10000] },
+    { name: "Мойка радиаторов", prices: [15000, 18000, 20000, 25000, 30000] },
+    { name: "Детейлинг подкапотного пространства", prices: [15000, 18000, 22000, 28000, 35000] },
+    { name: "Детейлинг колес", prices: [5000, 7000, 9000, 12000, 18000] },
+    { name: "Детейлинг химчистка кузова", prices: [7000, 7000, 7000, 7000, 7000] },
+    { name: "Химчистка крыши кабриолета", prices: [7000, 7000, 7000, 7000, 7000] }
+  ]}
 ];
+
 const TIME_SLOTS = ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
 const WORK_DAYS = [2,3,4,5];
-let selectedClass=null, selectedService=null, selectedDate=null, selectedTime=null;
-function goStep(n){ document.querySelectorAll(".step").forEach(el=>el.classList.remove("active")); document.getElementById("step-"+n).classList.add("active"); window.scrollTo(0,0); if(n===4) updateSummary(); }
-function renderClasses(){ document.getElementById("classesList").innerHTML = CAR_CLASSES.map(c=>`<div class="class-card" data-id="${c.id}" onclick="selectClass(${c.id})"><div class="title"><span class="num-badge">${c.id}</span>${c.name}</div><div class="examples">${c.examples}</div></div>`).join(""); }
-function selectClass(id){ selectedClass = CAR_CLASSES.find(c=>c.id===id); document.querySelectorAll(".class-card").forEach(el=>el.classList.toggle("selected", parseInt(el.dataset.id)===id)); selectedService=null; document.getElementById("next2").disabled=true; renderServices(); document.getElementById("next1").disabled=false; if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
-function renderServices(){ const container=document.getElementById("servicesList"); if(!selectedClass){ container.innerHTML=`<div style="color:var(--secondary);font-size:13px">Сначала выберите класс</div>`; return; } const clsIdx=selectedClass.id-1; let html=""; for(const sec of SERVICES){ html+=`<div class="step-title">${sec.section}</div>`; for(const item of sec.items){ const price=item.prices[clsIdx]; html+=`<div class="service-card" data-name="${item.name}" data-price="${price}" onclick="selectService('${item.name}',${price})"><div class="name">${item.name}</div><div class="price">${price.toLocaleString("ru-RU")} ₽</div></div>`; } } container.innerHTML=html; }
-function selectService(name,price){ selectedService={name,price}; document.querySelectorAll(".service-card").forEach(el=>el.classList.toggle("selected", el.dataset.name===name)); document.getElementById("next2").disabled=false; if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
-function renderDates(){ const container=document.getElementById("datesList"); const now=new Date(); let dates=[]; for(let i=0;i<14;i++){ const d=new Date(now); d.setDate(now.getDate()+i); if(WORK_DAYS.includes(d.getDay())) dates.push(d); } container.innerHTML=dates.map(d=>{ const dayName=d.toLocaleDateString("ru-RU",{weekday:"short"}); const dateStr=d.toISOString().slice(0,10); return `<div class="date-chip" data-date="${dateStr}" onclick="selectDate('${dateStr}')"><div class="day">${dayName}</div><div class="num">${d.getDate()}</div></div>`; }).join(""); }
-function selectDate(dateStr){ selectedDate=dateStr; selectedTime=null; document.querySelectorAll(".date-chip").forEach(el=>el.classList.toggle("selected", el.dataset.date===dateStr)); renderTimes(); document.getElementById("next3").disabled=true; if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
-function renderTimes(){ const container=document.getElementById("timesList"); if(!selectedDate){ container.innerHTML=`<div style="color:var(--secondary);font-size:13px;grid-column:1/-1">Сначала выберите дату</div>`; return; } container.innerHTML=TIME_SLOTS.map(t=>`<div class="time-chip" data-time="${t}" onclick="selectTime('${t}')">${t}</div>`).join(""); }
-function selectTime(t){ selectedTime=t; document.querySelectorAll(".time-chip").forEach(el=>el.classList.toggle("selected", el.dataset.time===t)); document.getElementById("next3").disabled=false; if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
-function updateSummary(){ if(!selectedClass||!selectedService) return; const name=document.getElementById("name").value.trim(); const phone=document.getElementById("phone").value.trim(); const car=document.getElementById("car").value.trim(); const dateObj=new Date(selectedDate); const dateLabel=dateObj.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"}); document.getElementById("summary").innerHTML=`<div class="row"><span class="label">Класс</span><span class="val">${selectedClass.name}</span></div><div class="row"><span class="label">Услуга</span><span class="val">${selectedService.name}</span></div><div class="row"><span class="label">Дата</span><span class="val">${dateLabel}</span></div><div class="row"><span class="label">Время</span><span class="val">${selectedTime}</span></div><div class="row"><span class="label">Имя</span><span class="val">${name||"—"}</span></div><div class="row"><span class="label">Телефон</span><span class="val">${phone||"—"}</span></div><div class="row"><span class="label">Авто</span><span class="val">${car||"—"}</span></div><div class="row"><span class="label">Цена</span><span class="val">${selectedService.price.toLocaleString("ru-RU")} ₽</span></div>`; }
-["name","phone","car"].forEach(id=>{ document.getElementById(id).addEventListener("input",updateSummary); });
-function submitBooking(){ const name=document.getElementById("name").value.trim(); const phone=document.getElementById("phone").value.trim(); const car=document.getElementById("car").value.trim(); if(!name||!phone||!car){ alert("Пожалуйста, заполните все поля"); return; } const booking={ carClass:selectedClass.name, service:selectedService.name, price:selectedService.price, date:selectedDate, time:selectedTime, name, phone, car, created:new Date().toISOString() }; tg.sendData(JSON.stringify(booking)); document.getElementById("successText").textContent=`${selectedClass.name} · ${selectedService.name} · ${new Date(selectedDate).toLocaleDateString("ru-RU",{day:"numeric",month:"long"})} в ${selectedTime} · ${selectedService.price.toLocaleString("ru-RU")} ₽`; goStep(5); if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success"); }
-function closeApp(){ tg.close(); }
-renderClasses(); renderDates();
-if(tg.initDataUnsafe && tg.initDataUnsafe.user){ const u=tg.initDataUnsafe.user; document.getElementById("name").value=`${u.first_name||""} ${u.last_name||""}`.trim(); updateSummary(); }
+
+let selectedClass = null;
+let selectedService = null;
+let selectedDate = null;
+let selectedTime = null;
+
+function goStep(n) {
+  document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+  document.getElementById("step-" + n).classList.add("active");
+  window.scrollTo(0, 0);
+  if (n === 4) updateSummary();
+}
+
+function renderClasses() {
+  document.getElementById("classesList").innerHTML = CAR_CLASSES.map(c => `
+    <div class="class-card" data-id="${c.id}" onclick="selectClass(${c.id})">
+      <div class="title"><span class="num-badge">${c.id}</span>${c.name}</div>
+      <div class="examples">${c.examples}</div>
+    </div>`).join("");
+}
+
+function selectClass(id) {
+  selectedClass = CAR_CLASSES.find(c => c.id === id);
+  document.querySelectorAll(".class-card").forEach(el => el.classList.toggle("selected", parseInt(el.dataset.id) === id));
+  selectedService = null;
+  document.getElementById("next2").disabled = true;
+  renderServices();
+  document.getElementById("next1").disabled = false;
+}
+
+function renderServices() {
+  const container = document.getElementById("servicesList");
+  const clsIdx = selectedClass.id - 1;
+  let html = "";
+  for (const sec of SERVICES) {
+    html += `<div class="step-title">${sec.section}</div>`;
+    for (const item of sec.items) {
+      const price = item.prices[clsIdx];
+      html += `<div class="service-card" data-name="${item.name}" onclick="selectService('${item.name}', ${price})">
+        <div class="name">${item.name}</div>
+        <div class="price">${price.toLocaleString("ru-RU")} ₽</div>
+      </div>`;
+    }
+  }
+  container.innerHTML = html;
+}
+
+function selectService(name, price) {
+  selectedService = { name, price };
+  document.querySelectorAll(".service-card").forEach(el => el.classList.toggle("selected", el.dataset.name === name));
+  document.getElementById("next2").disabled = false;
+}
+
+function renderDates() {
+  const container = document.getElementById("datesList");
+  const now = new Date();
+  let dates = [];
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() + i);
+    if (WORK_DAYS.includes(d.getDay())) dates.push(d);
+  }
+  container.innerHTML = dates.map(d => {
+    const dayName = d.toLocaleDateString("ru-RU", { weekday: "short" });
+    const dateStr = d.toISOString().slice(0, 10);
+    return `<div class="date-chip" data-date="${dateStr}" onclick="selectDate('${dateStr}')">
+      <div class="day">${dayName}</div>
+      <div class="num">${d.getDate()}</div>
+    </div>`;
+  }).join("");
+}
+
+function selectDate(dateStr) {
+  selectedDate = dateStr;
+  selectedTime = null;
+  document.querySelectorAll(".date-chip").forEach(el => el.classList.toggle("selected", el.dataset.date === dateStr));
+  renderTimes();
+  document.getElementById("next3").disabled = true;
+}
+
+function renderTimes() {
+  const container = document.getElementById("timesList");
+  container.innerHTML = TIME_SLOTS.map(t => `<div class="time-chip" data-time="${t}" onclick="selectTime('${t}')">${t}</div>`).join("");
+}
+
+function selectTime(t) {
+  selectedTime = t;
+  document.querySelectorAll(".time-chip").forEach(el => el.classList.toggle("selected", el.dataset.time === t));
+  document.getElementById("next3").disabled = false;
+}
+
+function updateSummary() {
+  if (!selectedClass || !selectedService) return;
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const car = document.getElementById("car").value.trim();
+  const dateObj = new Date(selectedDate);
+  const dateLabel = dateObj.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
+
+  document.getElementById("summary").innerHTML = `
+    <div class="row"><span class="label">Класс</span><span class="val">${selectedClass.name}</span></div>
+    <div class="row"><span class="label">Услуга</span><span class="val">${selectedService.name}</span></div>
+    <div class="row"><span class="label">Дата</span><span class="val">${dateLabel}</span></div>
+    <div class="row"><span class="label">Время</span><span class="val">${selectedTime}</span></div>
+    <div class="row"><span class="label">Имя</span><span class="val">${name || "—"}</span></div>
+    <div class="row"><span class="label">Телефон</span><span class="val">${phone || "—"}</span></div>
+    <div class="row"><span class="label">Авто</span><span class="val">${car || "—"}</span></div>
+    <div class="row"><span class="label">Цена</span><span class="val">${selectedService.price.toLocaleString("ru-RU")} ₽</span></div>
+  `;
+}
+
+["name","phone","car"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateSummary);
+});
+
+function submitBooking() {
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const car = document.getElementById("car").value.trim();
+  if (!name || !phone || !car) {
+    alert("Пожалуйста, заполните все поля");
+    return;
+  }
+
+  document.getElementById("successText").innerHTML =
+    `<b>${selectedClass.name}</b> · ${selectedService.name}<br>` +
+    `${new Date(selectedDate).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })} в ${selectedTime} · <b>${selectedService.price.toLocaleString("ru-RU")} ₽</b><br><br>` +
+    `Позвоните нам или напишите в Telegram, чтобы подтвердить запись:`;
+
+  goStep(5);
+  if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+}
+
+function closeApp() {
+  tg.close();
+}
+
+renderClasses();
+renderDates();
+if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+  const u = tg.initDataUnsafe.user;
+  document.getElementById("name").value = `${u.first_name || ""} ${u.last_name || ""}`.trim();
+  updateSummary();
+}
 </script>
 </body>
 </html>
