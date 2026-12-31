@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HP Detailing — Запись</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #000000;
+    --glass: rgba(28, 28, 30, 0.78);
+    --glass-active: rgba(229, 9, 20, 0.22);
+    --border: rgba(255, 255, 255, 0.12);
+    --border-active: rgba(229, 9, 20, 0.95);
+    --label: #FFFFFF;
+    --secondary: rgba(235, 235, 245, 0.65);
+    --tertiary: rgba(235, 235, 245, 0.35);
+    --red: #E50914;
+    --red-bright: #FF2D2D;
+    --red-light: #FF6B6B;
+    --green: #30D158;
+    --yellow: #FFD60A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; background: var(--bg); color: var(--label); min-height: 100vh; padding-bottom: 90px; -webkit-tap-highlight-color: transparent; }
+  .header { padding: 14px 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .logo { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--red); background: #0b0b0b center/cover no-repeat; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; letter-spacing: 1px; color: var(--label); overflow: hidden; box-shadow: 0 0 18px rgba(229, 9, 20, 0.45); }
+  .logo img { width: 100%; height: 100%; object-fit: cover; }
+  .brand { font-size: 22px; font-weight: 900; letter-spacing: 1px; }
+  .brand span { color: var(--red); }
+  .brand-sub { font-size: 10px; letter-spacing: 3px; color: var(--secondary); text-transform: uppercase; }
+  .step { padding: 0 16px; display: none; }
+  .step.active { display: block; }
+  .step-title { font-size: 13px; font-weight: 700; color: var(--red-bright); margin: 14px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .class-card, .service-card { background: var(--glass); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; transition: 0.15s; }
+  .class-card:active, .service-card:active { transform: scale(0.98); }
+  .class-card.selected, .service-card.selected { background: var(--glass-active); border-color: var(--border-active); }
+  .class-card .title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .class-card .examples { font-size: 12px; color: var(--secondary); line-height: 1.3; }
+  .class-card .num-badge { display: inline-block; background: var(--red); color: #fff; font-weight: 800; font-size: 11px; padding: 1px 6px; border-radius: 6px; margin-right: 6px; }
+  .service-card { display: flex; justify-content: space-between; align-items: center; }
+  .service-card .name { font-size: 13px; font-weight: 600; }
+  .service-card .price { font-size: 13px; color: var(--red-light); font-weight: 700; }
+  .date-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+  .date-chip { min-width: 70px; background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 8px; text-align: center; cursor: pointer; flex-shrink: 0; }
+  .date-chip.selected { background: var(--glass-active); border-color: var(--border-active); }
+  .date-chip .day { font-size: 11px; color: var(--secondary); }
+  .date-chip .num { font-size: 18px; font-weight: 800; margin: 2px 0; }
+  .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .time-chip { background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .time-chip.selected { background: var(--glass-active); border-color: var(--border-active); color: var(--red-light); }
+  input { width: 100%; background: rgba(255,255,255,0.08); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; color: var(--label); font-size: 15px; margin-bottom: 10px; outline: none; }
+  input:focus { border-color: var(--red); }
+  input::placeholder { color: var(--tertiary); }
+  .btn { width: 100%; background: var(--red); border: none; color: #fff; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px; }
+  .btn:active { opacity: 0.85; }
+  .btn:disabled { opacity: 0.3; }
+  .btn-secondary { background: var(--glass); color: var(--label); border: 1px solid var(--border); }
+  .summary { background: var(--glass); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: 13px; }
+  .summary .row { display: flex; justify-content: space-between; padding: 4px 0; }
+  .summary .row .label { color: var(--secondary); }
+  .summary .row .val { font-weight: 700; text-align: right; }
+  .success { text-align: center; padding: 30px 16px; }
+  .success .emoji { font-size: 64px; margin-bottom: 16px; }
+  .success h2 { font-size: 22px; margin-bottom: 8px; }
+  .success p { font-size: 14px; color: var(--secondary); margin-bottom: 20px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo" id="logoBox"><span id="logoFallback">HP</span></div>
+  <div class="brand"><span>HP</span> Detailing</div>
+  <div class="brand-sub">детейлинг · мойка</div>
+</div>
+<div class="step active" id="step-1">
+  <div class="step-title">Выберите класс автомобиля</div>
+  <div id="classesList"></div>
+  <button class="btn" id="next1" disabled onclick="goStep(2)">Далее →</button>
+</div>
+<div class="step" id="step-2">
+  <div class="step-title">Выберите услугу</div>
+  <div id="servicesList"></div>
+  <button class="btn" id="next2" disabled onclick="goStep(3)">Далее →</button>
+  <button class="btn btn-secondary" onclick="goStep(1)">← Назад</button>
+</div>
+<div class="step" id="step-3">
+  <div class="step-title">Дата</div>
+  <div class="date-row" id="datesList"></div>
+  <div class="step-title">Время</div>
+  <div class="time-grid" id="timesList"></div>
+  <button class="btn" id="next3" disabled onclick="goStep(4)">Далее →</button>
+  <button class="btn btn-secondary" onclick="goStep(2)">← Назад</button>
+</div>
+<div class="step" id="step-4">
+  <div class="step-title">Ваши данные</div>
+  <input type="text" id="name" placeholder="Имя" autocomplete="name">
+  <input type="tel" id="phone" placeholder="Телефон (+7...)" autocomplete="tel">
+  <input type="text" id="car" placeholder="Марка и модель авто (напр. BMW X5)" autocomplete="off">
+  <div class="summary" id="summary"></div>
+  <button class="btn" onclick="submitBooking()">Записаться</button>
+  <button class="btn btn-secondary" onclick="goStep(3)">← Назад</button>
+</div>
+<div class="step" id="step-5">
+  <div class="success">
+    <div class="emoji">✅</div>
+    <h2>Вы записаны!</h2>
+    <p id="successText"></p>
+    <button class="btn" onclick="closeApp()">Закрыть</button>
+  </div>
+</div>
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand(); tg.ready();
+const logoImg = new Image();
+logoImg.onload = () => { const box = document.getElementById("logoBox"); box.innerHTML = ""; const img = document.createElement("img"); img.src = "logo.jpg"; box.appendChild(img); };
+logoImg.src = "logo.jpg";
+const CAR_CLASSES = [
+  { id: 1, name: "1 класс", examples: "Lada Granta, Kia Rio, Hyundai Solaris, VW Polo" },
+  { id: 2, name: "2 класс", examples: "Skoda Octavia, Toyota Camry, Kia K5, Mazda 6" },
+  { id: 3, name: "3 класс", examples: "BMW 3-series, Audi A4, Mercedes C-class, Lexus ES" },
+  { id: 4, name: "4 класс", examples: "BMW 5-series, Audi A6, Mercedes E-class, Lexus RX" },
+  { id: 5, name: "5 класс", examples: "BMW X5/X7, Mercedes GLE/GLS, Range Rover, Porsche Cayenne" }
+];
+const SERVICES = [
+  { section: "1. МОЙКА", items: [ { name: "Экспресс мойка", prices: [800,1000,1200,1400,1500] }, { name: "2 фазная мойка", prices: [1700,2200,2400,2600,2800] }, { name: "3 фазная мойка", prices: [2200,2700,2900,3200,3400] }, { name: "Комплекс", prices: [2500,3000,3200,4000,4500] }, { name: "Детейлинг комплекс", prices: [10000,13500,15000,18500,21000] } ]},
+  { section: "2. ЗАЩИТА И ОБРАБОТКА", items: [ { name: "Твердый воск", prices: [4000,4000,4500,5000,5000] }, { name: "Кварцевое покрытие", prices: [3000,3000,3500,4000,4000] }, { name: "Антидождь полусухой + чистка от водного камня", prices: [5000,5000,5000,5000,5000] }, { name: "Обработка стекол", prices: [2000,2000,2000,2000,2000] }, { name: "Обработка металла", prices: [2500,3500,4000,4500,5000] }, { name: "Обезжиривание", prices: [2500,3500,4000,4500,5000] }, { name: "Удаление вкраплений", prices: [2500,3500,4000,4500,5000] }, { name: "Обработка кузова", prices: [1500,1800,2000,3000,3000] } ]},
+  { section: "3. ХИМЧИСТКА", items: [ { name: "Химчистка салона", prices: [12000,15000,18000,23000,26000] }, { name: "Химчистка руля", prices: [1500,1500,1500,1500,1500] }, { name: "Химчистка одной детали", prices: [2500,2500,2500,2500,2500] }, { name: "Химчистка одного тканевого сидения", prices: [3500,3500,3500,3500,3500] }, { name: "Чистка ковролина", prices: [5000,5000,5000,5000,5000] }, { name: "Чистка дверных карт", prices: [3000,3000,3000,3000,3000] } ]},
+  { section: "4. ДОП. УСЛУГИ", items: [ { name: "Бесконтактная мойка", prices: [3500,3500,3500,4500,4500] }, { name: "Мойка двигателя", prices: [5000,5000,6000,7000,7500] }, { name: "Чистка хромированных деталей", prices: [1000,2000,3000,4000,10000] }, { name: "Мойка радиаторов", prices: [15000,18000,20000,25000,30000] }, { name: "Детейлинг подкапотного пространства", prices: [15000,18000,22000,28000,35000] }, { name: "Детейлинг колес", prices: [5000,7000,9000,12000,18000] }, { name: "Детейлинг химчистка кузова", prices: [7000,7000,7000,7000,7000] }, { name: "Химчистка крыши кабриолета", prices: [7000,7000,7000,7000,7000] } ]}
+];
+const TIME_SLOTS = ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
+const WORK_DAYS = [2,3,4,5];
+let selectedClass=null, selectedService=null, selectedDate=null, selectedTime=null;
+function goStep(n){ document.querySelectorAll(".step").forEach(el=>el.classList.remove("active")); document.getElementById("step-"+n).classList.add("active"); window.scrollTo(0,0); if(n===4) updateSummary(); }
+function renderClasses(){ document.getElementById("classesList").innerHTML = CAR_CLASSES.map(c=>`<div class="class-card" data-id="${c.id}" onclick="selectClass(${c.id})"><div class="title"><span class="num-badge">${c.id}</span>${c.name}</div><div class="examples">${c.examples}</div></div>`).join(""); }
+function selectClass(id){ selectedClass = CAR_CLASSES.find(c=>c.id===id); document.querySelectorAll(".class-card").forEach(el=>el.classList.toggle("selected", parseInt(el.dataset.id)===id)); selectedService=null; document.getElementById("next2").disabled=true; renderServices(); document.getElementById("next1").disabled=false; if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
+function renderServices(){ const container=document.getElementById("servicesList"); if(!selectedClass){ container.innerHTML=`<div style="color:var(--secondary);font-size:13px">Сначала выберите класс</div>`; return; } const clsIdx=selectedClass.id-1; let html=""; for(const sec of SERVICES){ html+=`<div class="step-title">${sec.section}</div>`; for(const item of sec.items){ const price=item.prices[clsIdx]; html+=`<div class="service-card" data-name="${item.name}" data-price="${price}" onclick="selectService('${item.name}',${price})"><div class="name">${item.name}</div><div class="price">${price.toLocaleString("ru-RU")} ₽</div></div>`; } } container.innerHTML=html; }
+function selectService(name,price){ selectedService={name,price}; document.querySelectorAll(".service-card").forEach(el=>el.classList.toggle("selected", el.dataset.name===name)); document.getElementById("next2").disabled=false; if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
+function renderDates(){ const container=document.getElementById("datesList"); const now=new Date(); let dates=[]; for(let i=0;i<14;i++){ const d=new Date(now); d.setDate(now.getDate()+i); if(WORK_DAYS.includes(d.getDay())) dates.push(d); } container.innerHTML=dates.map(d=>{ const dayName=d.toLocaleDateString("ru-RU",{weekday:"short"}); const dateStr=d.toISOString().slice(0,10); return `<div class="date-chip" data-date="${dateStr}" onclick="selectDate('${dateStr}')"><div class="day">${dayName}</div><div class="num">${d.getDate()}</div></div>`; }).join(""); }
+function selectDate(dateStr){ selectedDate=dateStr; selectedTime=null; document.querySelectorAll(".date-chip").forEach(el=>el.classList.toggle("selected", el.dataset.date===dateStr)); renderTimes(); document.getElementById("next3").disabled=true; if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
+function renderTimes(){ const container=document.getElementById("timesList"); if(!selectedDate){ container.innerHTML=`<div style="color:var(--secondary);font-size:13px;grid-column:1/-1">Сначала выберите дату</div>`; return; } container.innerHTML=TIME_SLOTS.map(t=>`<div class="time-chip" data-time="${t}" onclick="selectTime('${t}')">${t}</div>`).join(""); }
+function selectTime(t){ selectedTime=t; document.querySelectorAll(".time-chip").forEach(el=>el.classList.toggle("selected", el.dataset.time===t)); document.getElementById("next3").disabled=false; if(tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); }
+function updateSummary(){ if(!selectedClass||!selectedService) return; const name=document.getElementById("name").value.trim(); const phone=document.getElementById("phone").value.trim(); const car=document.getElementById("car").value.trim(); const dateObj=new Date(selectedDate); const dateLabel=dateObj.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"}); document.getElementById("summary").innerHTML=`<div class="row"><span class="label">Класс</span><span class="val">${selectedClass.name}</span></div><div class="row"><span class="label">Услуга</span><span class="val">${selectedService.name}</span></div><div class="row"><span class="label">Дата</span><span class="val">${dateLabel}</span></div><div class="row"><span class="label">Время</span><span class="val">${selectedTime}</span></div><div class="row"><span class="label">Имя</span><span class="val">${name||"—"}</span></div><div class="row"><span class="label">Телефон</span><span class="val">${phone||"—"}</span></div><div class="row"><span class="label">Авто</span><span class="val">${car||"—"}</span></div><div class="row"><span class="label">Цена</span><span class="val">${selectedService.price.toLocaleString("ru-RU")} ₽</span></div>`; }
+["name","phone","car"].forEach(id=>{ document.getElementById(id).addEventListener("input",updateSummary); });
+function submitBooking(){ const name=document.getElementById("name").value.trim(); const phone=document.getElementById("phone").value.trim(); const car=document.getElementById("car").value.trim(); if(!name||!phone||!car){ alert("Пожалуйста, заполните все поля"); return; } const booking={ carClass:selectedClass.name, service:selectedService.name, price:selectedService.price, date:selectedDate, time:selectedTime, name, phone, car, created:new Date().toISOString() }; tg.sendData(JSON.stringify(booking)); document.getElementById("successText").textContent=`${selectedClass.name} · ${selectedService.name} · ${new Date(selectedDate).toLocaleDateString("ru-RU",{day:"numeric",month:"long"})} в ${selectedTime} · ${selectedService.price.toLocaleString("ru-RU")} ₽`; goStep(5); if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success"); }
+function closeApp(){ tg.close(); }
+renderClasses(); renderDates();
+if(tg.initDataUnsafe && tg.initDataUnsafe.user){ const u=tg.initDataUnsafe.user; document.getElementById("name").value=`${u.first_name||""} ${u.last_name||""}`.trim(); updateSummary(); }
+</script>
+</body>
+</html>
